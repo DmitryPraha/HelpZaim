@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'required' => 'Заполните поле :attribute.',
+    'email' => 'Укажите корректный e-mail для поля :attribute.',
+    'date' => 'Укажите корректную дату для поля :attribute.',
+    'string' => 'Поле :attribute должно быть строкой.',
+    'accepted' => 'Нужно подтвердить поле :attribute.',
+    'uploaded' => 'Не удалось загрузить файл :attribute. Проверьте размер файла и попробуйте снова.',
+    'max' => [
+        'string' => 'Поле :attribute получилось слишком длинным.',
+        'file' => 'Файл :attribute слишком большой.',
+        'array' => 'Слишком много значений в поле :attribute.',
+    ],
+    'mimes' => 'Файл :attribute должен быть в поддерживаемом формате.',
+    'starts_with' => 'Поле :attribute заполнено в неверном формате.',
+
+    'attributes' => [
+        'document' => 'документ',
+        'documents' => 'документы',
+        'documents.*' => 'документ',
+        'sender_name' => 'ФИО заявителя',
+        'sender_phone' => 'телефон',
+        'sender_email' => 'e-mail',
+        'sender_passport' => 'паспорт',
+        'contract_number' => 'номер договора',
+        'contract_date' => 'дата договора',
+        'refund_amount' => 'сумма к возврату',
+        'recipient_name' => 'адресат',
+        'recipient_email' => 'e-mail адресата',
+        'sender_bank_recipient' => 'получатель',
+        'sender_bank_name' => 'банк получателя',
+        'sender_bank_account' => 'расчётный счёт',
+        'sender_bank_bik' => 'БИК',
+        'sender_bank_cor_account' => 'корреспондентский счёт',
+        'signature_png_base64' => 'подпись',
+        'bank_details_document' => 'скрин реквизитов',
+        'passport_copy' => 'паспорт',
+    ],
+];

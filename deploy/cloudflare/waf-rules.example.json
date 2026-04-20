@@ -1,0 +1,27 @@
+{
+  "description": "Example Cloudflare custom WAF rules for HelpZaim edge protection",
+  "phase": "http_request_firewall_custom",
+  "rules": [
+    {
+      "ref": "upload-bot-challenge",
+      "description": "Managed challenge for low bot score on upload endpoints",
+      "enabled": true,
+      "action": "managed_challenge",
+      "expression": "(http.request.uri.path starts_with \"/upload\" and not cf.client.bot and cf.bot_management.score lt 30)"
+    },
+    {
+      "ref": "api-threat-challenge",
+      "description": "Challenge elevated threat score on API paths",
+      "enabled": true,
+      "action": "managed_challenge",
+      "expression": "(http.request.uri.path starts_with \"/api/\" and cf.threat_score gt 10)"
+    },
+    {
+      "ref": "common-probe-block",
+      "description": "Block common exploit probes that should never hit origin",
+      "enabled": true,
+      "action": "block",
+      "expression": "(http.request.uri.path contains \"/wp-admin\" or http.request.uri.path contains \"/wp-login\" or http.request.uri.path contains \"/.env\" or http.request.uri.path contains \"/vendor/phpunit\" or http.request.uri.path contains \"/boaform\")"
+    }
+  ]
+}

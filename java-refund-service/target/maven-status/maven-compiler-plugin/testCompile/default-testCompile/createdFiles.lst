@@ -1,0 +1,5 @@
+com/helpzaim/refund/bundleanalysis/service/MonetaryEntityExtractorTest.class
+com/helpzaim/refund/bundleanalysis/service/SafeNumericFieldParserTest.class
+com/helpzaim/refund/bundleanalysis/service/DocumentBundleAnalysisServiceImplTest.class
+com/helpzaim/refund/bundleanalysis/service/LayoutAndBlockExtractorTest.class
+com/helpzaim/refund/RefundServiceApplicationTests.class

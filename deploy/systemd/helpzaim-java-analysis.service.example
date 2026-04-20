@@ -1,0 +1,25 @@
+[Unit]
+Description=HelpZaim Java Analysis Service
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=helpzaim
+Group=helpzaim
+WorkingDirectory=/opt/helpzaim/java-refund-service
+EnvironmentFile=/etc/helpzaim/java-analysis.env
+ExecStart=/usr/bin/java -jar /opt/helpzaim/java-refund-service/app.jar
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/helpzaim/java /var/log/helpzaim
+StandardOutput=append:/var/log/helpzaim/java-analysis.log
+StandardError=append:/var/log/helpzaim/java-analysis.log
+
+[Install]
+WantedBy=multi-user.target

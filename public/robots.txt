@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /upload/
+Disallow: /java-cases/
+Disallow: /internal/
+Sitemap: /sitemap.xml

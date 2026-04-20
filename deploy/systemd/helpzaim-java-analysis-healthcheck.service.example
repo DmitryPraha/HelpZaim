@@ -1,0 +1,7 @@
+[Unit]
+Description=HelpZaim Java Analysis Healthcheck
+After=helpzaim-java-analysis.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -lc '/usr/bin/curl -fsS http://127.0.0.1:8080/api/v1/internal/health || /usr/bin/systemctl restart helpzaim-java-analysis.service'

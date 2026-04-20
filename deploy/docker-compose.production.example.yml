@@ -1,0 +1,170 @@
+version: "3.9"
+
+services:
+  # Cloudflare should be in front of this gateway in production.
+  api-gateway:
+    image: nginx:1.27-alpine
+    depends_on:
+      - laravel-app
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - edge
+      - app
+    restart: unless-stopped
+
+  laravel-app:
+    image: ghcr.io/helpzaim/helpzaim-laravel:latest
+    env_file:
+      - ../.env.production.example
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      QUEUE_CONNECTION: redis
+      SECURITY_QUEUE_CONNECTION: redis
+    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8081"]
+    networks:
+      - app
+      - private
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+    restart: unless-stopped
+
+  laravel-worker-analysis:
+    image: ghcr.io/helpzaim/helpzaim-laravel:latest
+    env_file:
+      - ../.env.production.example
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      QUEUE_CONNECTION: redis
+      SECURITY_QUEUE_CONNECTION: redis
+      SECURITY_ANALYSIS_QUEUE: document-analysis
+    command: ["php", "artisan", "queue:work", "redis", "--queue=document-analysis", "--sleep=1", "--tries=1", "--max-time=3600"]
+    networks:
+      - app
+      - private
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+    restart: unless-stopped
+
+  laravel-worker-generation:
+    image: ghcr.io/helpzaim/helpzaim-laravel:latest
+    env_file:
+      - ../.env.production.example
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      QUEUE_CONNECTION: redis
+      SECURITY_QUEUE_CONNECTION: redis
+      SECURITY_GENERATION_QUEUE: document-generation
+    command: ["php", "artisan", "queue:work", "redis", "--queue=document-generation", "--sleep=1", "--tries=1", "--max-time=3600"]
+    networks:
+      - app
+      - private
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+    restart: unless-stopped
+
+  # Java worker pool for OCR / NLP analysis.
+  # This service must not have direct access to Laravel primary DB.
+  java-analysis-worker:
+    image: ghcr.io/helpzaim/helpzaim-java-refund:latest
+    env_file:
+      - ../.env.production.example
+    environment:
+      SPRING_PROFILES_ACTIVE: worker
+      ANALYSIS_QUEUE_DRIVER: redis
+      ANALYSIS_QUEUE_HOST: redis
+      ANALYSIS_QUEUE_PORT: 6379
+      ANALYSIS_QUEUE_PASSWORD: "${REDIS_PASSWORD}"
+    command: ["java", "-jar", "/app/app.jar"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v1/internal/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - app
+      - private
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+    restart: unless-stopped
+
+  scheduler:
+    image: ghcr.io/helpzaim/helpzaim-laravel:latest
+    env_file:
+      - ../.env.production.example
+    command: ["php", "artisan", "schedule:work"]
+    networks:
+      - app
+      - private
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    volumes:
+      - redis-data:/data
+    networks:
+      - private
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: "${DB_DATABASE}"
+      POSTGRES_USER: "${DB_USERNAME}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - private
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:RELEASE.2025-01-20T14-49-07Z
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}"
+    command: ["server", "/data", "--console-address", ":9001"]
+    volumes:
+      - minio-data:/data
+    networks:
+      - private
+    restart: unless-stopped
+
+  clamav:
+    image: clamav/clamav:latest
+    networks:
+      - private
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:
+
+networks:
+  edge:
+    driver: bridge
+  app:
+    driver: bridge
+  private:
+    driver: bridge
+    internal: true

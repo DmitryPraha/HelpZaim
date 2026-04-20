@@ -1,0 +1,53 @@
+{
+  "description": "Example Cloudflare edge rate limits for upload/api paths",
+  "rules": [
+    {
+      "name": "upload-post-tight",
+      "path": "/upload",
+      "method": "POST",
+      "characteristics": [
+        "ip.src"
+      ],
+      "requests_per_period": 5,
+      "period_seconds": 60,
+      "mitigation_timeout_seconds": 600,
+      "action": "managed_challenge"
+    },
+    {
+      "name": "upload-read-burst",
+      "path": "/upload*",
+      "method": "GET",
+      "characteristics": [
+        "ip.src"
+      ],
+      "requests_per_period": 120,
+      "period_seconds": 60,
+      "mitigation_timeout_seconds": 300,
+      "action": "managed_challenge"
+    },
+    {
+      "name": "api-write-protect",
+      "path": "/api/*",
+      "method": "POST",
+      "characteristics": [
+        "ip.src"
+      ],
+      "requests_per_period": 60,
+      "period_seconds": 60,
+      "mitigation_timeout_seconds": 600,
+      "action": "managed_challenge"
+    },
+    {
+      "name": "api-read-cap",
+      "path": "/api/*",
+      "method": "GET",
+      "characteristics": [
+        "ip.src"
+      ],
+      "requests_per_period": 240,
+      "period_seconds": 60,
+      "mitigation_timeout_seconds": 300,
+      "action": "managed_challenge"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodic healthcheck for HelpZaim Java Analysis Service
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=60s
+Unit=helpzaim-java-analysis-healthcheck.service
+
+[Install]
+WantedBy=timers.target

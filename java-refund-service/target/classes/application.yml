@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: helpzaim-refund-service
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  datasource:
+    url: jdbc:postgresql://localhost:5432/helpzaim
+    username: helpzaim
+    password: helpzaim
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+server:
+  port: 8080
+
+app:
+  storage:
+    upload-dir: storage/uploads
+    generated-dir: storage/generated
